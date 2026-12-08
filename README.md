@@ -35,3 +35,10 @@ next game start. You do not need a new DLL.
 ```xml
 <update enabled="true" channel="stable" />
 ```
+
+## Public key
+
+SHA-256 fingerprint of the public key built into Skilled.dll (BCRYPT_ECCPUBLIC_BLOB):
+
+`EFEF12EB6FD15F271154D37BA3988DCADA789A1D9ED838A632AD341E4E43B6E3`
+
