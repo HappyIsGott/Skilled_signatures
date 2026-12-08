@@ -1,6 +1,6 @@
 {
   "format": "bns-signatures",
-  "version": "2026-12-08.1",
+  "version": "2026-12-08.2",
   "description": "After a game update, only this file needs to be replaced; then restart the game.",
   "clients": ["0.8.10233.35", "0.8.10250.32", "0.8.10262.25"],
   "settings": {
