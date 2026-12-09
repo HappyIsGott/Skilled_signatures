@@ -1,8 +1,8 @@
 {
   "format": "bns-signatures",
-  "version": "2026-12-08.2",
+  "version": "2026-12-09.1",
   "description": "After a game update, only this file needs to be replaced; then restart the game.",
-  "clients": ["0.8.10233.35", "0.8.10250.32", "0.8.10262.25"],
+  "clients": ["0.8.10233.35", "0.8.10250.32", "0.8.10262.25", "0.8.10263.15"],
   "settings": {
     "passes_ms": [0, 20000, 90000],
     "context_before": 32,
@@ -200,6 +200,17 @@
       "extract": [ { "name": "hk_text", "type": "rip32", "at": 30 } ]
     },
     {
+      "name": "hk_chat_install",
+      "group": "hk_chat",
+      "module": "hellokitty.dll",
+      "note": "HK richtet den Chat-Hook ein: slot = Spielfunktion, DetourAttach(&slot, hk_chat_wrapper). Skilled liest daraus die Spiel-Chatfunktion (Chat-Vorrang, 5.1.2.4); fehlt das Muster, ist nur der Chat-Vorrang aus.",
+      "find": { "patterns": [ { "bytes": "48 8B 08 48 8B 51 28 48 8B 0D ?? ?? ?? ?? 48 03 CA 48 89 0D ?? ?? ?? ?? 48 C7 44 24 20 00 00 00 00 45 33 C9 45 33 C0 48 8D 15 ?? ?? ?? ?? 48 8D 0D ?? ?? ?? ?? E8" } ] },
+      "extract": [
+        { "name": "game_slot", "type": "rip32", "at": 20 },
+        { "name": "detour", "type": "rip32", "at": 42 },
+        { "name": "attach_slot", "type": "rip32", "at": 49 }
+      ]
+    },    {
       "name": "hk_notification_path",
       "group": "hk_chat",
       "module": "hellokitty.dll",
