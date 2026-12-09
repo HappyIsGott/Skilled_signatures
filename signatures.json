@@ -1,6 +1,6 @@
 {
   "format": "bns-signatures",
-  "version": "2026-12-09.1",
+  "version": "2026-12-09.2",
   "description": "After a game update, only this file needs to be replaced; then restart the game.",
   "clients": ["0.8.10233.35", "0.8.10250.32", "0.8.10262.25", "0.8.10263.15"],
   "settings": {
@@ -15,7 +15,6 @@
     {
       "name": "mapper_callsite",
       "group": "skilled",
-      "note": "Im Auswahl-Evaluator: Aufruf des Skill-Mappers (V4 MapperCaller).",
       "find": { "patterns": [
         { "id": "v4", "bytes": "8B 53 10 84 C0 0F 44 D7 49 8B CD E8 ?? ?? ?? ?? 85 C0 7F ??" },
         { "id": "loose", "bytes": "8B 53 ?? 84 C0 0F 44 D7 49 8B CD E8 ?? ?? ?? ?? 85 C0 7F ??" }
@@ -25,7 +24,6 @@
     {
       "name": "skill_mapper",
       "group": "skilled",
-      "note": "Skill-ID -> effektive Varianten-ID.",
       "follow": { "target": "mapper_callsite", "at": 12 },
       "verify": [ { "id": "prolog", "bytes": "48 89 5C 24 08 57 48 83 EC 20 8B DA 48 8B F9 E8" } ],
       "extract": [ { "name": "body", "type": "bytes", "at": 0, "length": 256 } ]
@@ -33,7 +31,6 @@
     {
       "name": "mode_reader",
       "group": "skilled",
-      "note": "Liest Contents-Rule-Flag (enable-multiple-skill-train-by-item). V4 brach hier ab Client 10261.30.",
       "follow": { "target": "skill_mapper", "at": 16 },
       "verify": [ { "id": "getter", "bytes": "48 8B 05 ?? ?? ?? ?? 48 85 C0 74 ?? 0F B6 80 ?? ?? ?? ?? C3" } ],
       "extract": [
@@ -62,7 +59,6 @@
     {
       "name": "key_callsite",
       "group": "skilled",
-      "note": "Im Evaluator: direkter Aufruf active_key (V4 DirectKeyCaller).",
       "find": { "patterns": [
         { "id": "v4", "bytes": "8B D7 49 8B CD E8 ?? ?? ?? ?? 48 8B F8 48 8B D0 48 C1 EA 20" }
       ] }
@@ -87,7 +83,6 @@
     {
       "name": "manager_chain",
       "group": "skilled",
-      "note": "Im Evaluator: Root -> World -> Player -> SkillManager.",
       "find": { "within": { "target": "mapper_callsite", "from": -2048, "size": 2048 },
         "patterns": [ { "bytes": "48 8B 05 ?? ?? ?? ?? 48 85 C0 0F 84 ?? ?? ?? ?? 48 8B 88 ?? ?? ?? ?? 48 85 C9 0F 84 ?? ?? ?? ?? 4C 8B B1 ?? ?? ?? ?? 4C 89 74 24 ?? 4D 85 F6 0F 84 ?? ?? ?? ?? 4D 8B AE ?? ?? ?? ??" } ] },
       "extract": [
@@ -120,7 +115,6 @@
     {
       "name": "player_getter",
       "group": "skilltab",
-      "note": "Von profile_activation aufgerufen (globale Suche waere mehrdeutig).",
       "follow": { "target": "profile_activation", "at": 15 },
       "verify": [ { "id": "getter", "bytes": "48 8B 05 ?? ?? ?? ?? 48 85 C0 74 ?? 48 8B 80 ?? ?? ?? ?? 48 85 C0 74 ?? 48 8B 80 ?? ?? ?? ?? C3" } ],
       "extract": [
@@ -156,7 +150,6 @@
       "name": "hk_check_condition_entry",
       "group": "hk_condition",
       "module": "hellokitty.dll",
-      "note": "HKs CheckCondition-Detour. Der gespeicherte Next-Zeiger muss als Detours-Trampolin hierauf zeigen.",
       "find": { "patterns": [ { "bytes": "40 55 53 56 57 41 54 41 55 41 56 41 57 48 8D 6C 24 ?? 48 81 EC ?? ?? ?? ?? 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 45 ?? 41 8B F9 49 8B F0 4C 8B ??" } ] }
     },
     {
@@ -203,7 +196,6 @@
       "name": "hk_chat_install",
       "group": "hk_chat",
       "module": "hellokitty.dll",
-      "note": "HK richtet den Chat-Hook ein: slot = Spielfunktion, DetourAttach(&slot, hk_chat_wrapper). Skilled liest daraus die Spiel-Chatfunktion (Chat-Vorrang, 5.1.2.4); fehlt das Muster, ist nur der Chat-Vorrang aus.",
       "find": { "patterns": [ { "bytes": "48 8B 08 48 8B 51 28 48 8B 0D ?? ?? ?? ?? 48 03 CA 48 89 0D ?? ?? ?? ?? 48 C7 44 24 20 00 00 00 00 45 33 C9 45 33 C0 48 8D 15 ?? ?? ?? ?? 48 8D 0D ?? ?? ?? ?? E8" } ] },
       "extract": [
         { "name": "game_slot", "type": "rip32", "at": 20 },
