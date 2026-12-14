@@ -1,0 +1,130 @@
+{
+  "format": "bns-signatures",
+  "version": "2026-12-14.1",
+  "description": "QuestAuto search patterns (3 short patterns per target, any that hits must agree). After a game update, only this file needs to be replaced; then restart the game.",
+  "clients": [],
+  "settings": {
+    "passes_ms": [0],
+    "context_before": 32,
+    "context_after": 96,
+    "max_hits": 16,
+    "list_modules": false
+  },
+  "questauto_offsets": {
+    "about": "Structure offsets (hex strings or numbers). Missing or out-of-range values keep the built-in value. Quest data: per step a case list at data + step*8 + case_list; list = array +case_array, count +case_count; case (case_size bytes) = type, target +case_target; target: state byte +target_state (2 = done), reference +target_ref. Tracker list = MSVC std::map nodes.",
+    "node_left": "0x00", "node_parent": "0x08", "node_right": "0x10", "node_isnil": "0x19",
+    "case_list": "0x148", "case_array": "0x08", "case_count": "0x10", "case_size": "0x2C", "case_target": "0x04",
+    "target_state": "0x60", "target_ref": "0x08",
+    "record_quest": "0x38", "record_step": "0x3A", "packet_data": "0x18"
+  },
+  "questauto_code": {
+    "about": "Code shapes used to find functions that have no unique pattern of their own (?? = any byte, windows in bytes). Each feature is turned off on its own if its shape is not found.",
+    "done_lookup_call": "45 33 C0 E8", "done_step_range": "8D 46 FF 3C 0F", "done_frame": "48 8D AC 24",
+    "done_range_window": "0x60", "done_prolog_window": "0xA0", "done_frame_window": "0x30", "done_body_window": "0x2000",
+    "reward_store": "40 88 78 18", "reward_movzx": "0F B6 FA", "reward_test": "84 D2 75",
+    "reward_store_window": "0x20", "reward_prolog_window": "0xC0", "reward_arg_window": "0x30",
+    "state_manager_first": "48 8B 88", "state_manager_next": "48 8B 89", "state_prolog": "48 89 5C 24",
+    "state_lookup_call": "45 33 C0 41 0F B7 ?? ?? ?? ?? E8", "fee_call": "E8 ?? ?? ?? ?? 44 8B C0",
+    "state_manager_window": "0xC0", "state_call_window": "0xE0", "state_lookup_window": "0x80", "fee_window": "0x200"
+  },
+  "targets": [
+    {
+      "name": "qs_click",
+      "group": "questauto",
+      "find": { "patterns": [ { "bytes": "40 53 55 41 56 48 83 EC 20 48 8B 81 ?? ?? ?? ?? 8B EA 4C 8B F1 48 8B 18 48 3B D8 0F 84", "id": "main" },
+          { "id": "alt1", "bytes": "4C 8D 3D ?? ?? ?? ?? 48 89 74 24 40", "offset": -38 },
+          { "id": "alt2", "bytes": "48 89 7C 24 48 66 0F 1F 84 00 00 00 00 00", "offset": -50 } ] },
+      "extract": [ { "name": "entry_list_offset", "type": "u32", "at": 12 } ]
+    },
+    {
+      "name": "qs_type",
+      "group": "questauto",
+      "find": { "within": { "target": "qs_click", "from": 0, "size": 256 },
+        "patterns": [ { "bytes": "8B 83 ?? ?? ?? ?? 83 C0 FE 83 F8 ?? 0F 87", "id": "main" },
+          { "id": "alt1", "bytes": "48 89 7C 24 48 66 0F 1F 84 00 00 00 00 00", "offset": 14 },
+          { "id": "alt2", "bytes": "4C 89 7C 24 50 4C 8D 3D ?? ?? ?? ??", "offset": 31 } ] },
+      "extract": [ { "name": "entry_type_offset", "type": "u32", "at": 2 }, { "name": "max_type_minus2", "type": "u8", "at": 11 } ]
+    },
+    {
+      "name": "qs_case3",
+      "group": "questauto",
+      "find": { "within": { "target": "qs_click", "from": 0, "size": 1536 },
+        "patterns": [ { "bytes": "48 8D 8B ?? ?? ?? ?? 8B D5 E8 ?? ?? ?? ?? 84 C0 0F 84 ?? ?? ?? ?? 0F B6 BB ?? ?? ?? ?? 48 8B 05 ?? ?? ?? ?? 40 FE C7 0F B7 B3", "id": "main" },
+          { "id": "alt1", "bytes": "EB ?? 33 C9 E8 ?? ?? ?? ?? 48 8B 88 ?? ?? ?? ?? E8 ?? ?? ?? ??", "offset": 26 },
+          { "id": "alt2", "bytes": "48 85 C0 74 ?? 48 8B 88 ?? ?? ?? ?? 48 85 C9", "offset": -46 } ] },
+      "extract": [ { "name": "step_offset", "type": "u32", "at": 25 }, { "name": "quest_id_offset", "type": "u32", "at": 42 }, { "name": "game_root", "type": "rip32", "at": 32 } ]
+    },
+    {
+      "name": "qs_talk_call",
+      "group": "questauto",
+      "find": { "within": { "target": "qs_click", "from": 0, "size": 1536 },
+        "patterns": [ { "bytes": "E8 ?? ?? ?? ?? 48 8B C8 44 0F B6 CF 45 33 C0 0F B7 D6 E8", "id": "main" },
+          { "id": "alt1", "bytes": "48 8B 05 ?? ?? ?? ?? 0F 88 ?? ?? ?? ?? 48 85 C0", "offset": 29 },
+          { "id": "alt2", "bytes": "E9 ?? ?? ?? ?? 33 C9 E8 ?? ?? ?? ?? 48 8B C8 0F B7 D6", "offset": -23 } ] }
+    },
+    {
+      "name": "talk_to_self",
+      "group": "questauto",
+      "follow": { "target": "qs_talk_call", "at": 19 },
+      "verify": [ { "bytes": "48 83 EC 38 45 0F BE D0 4C 8B D9 45 84 C0 74 ?? 41 83 FA 01 75" } ]
+    },
+    {
+      "name": "quest_request",
+      "group": "questauto",
+      "follow": { "target": "talk_to_self", "at": 47 },
+      "verify": [ { "bytes": "48 89 5C 24 10 44 88 4C 24 20 55 56 57 41 54 41 55 41 56 41 57 48 83 EC 60 4D 8B F8 8B EA" } ]
+    },
+    {
+      "name": "tts_text",
+      "group": "questauto",
+      "find": { "patterns": [ { "bytes": "41 80 FF 01 75 ?? 66 FF C0 0F B7 C8 C1 E1 10 0F B7 47 ?? 0B C8 4C 63 C9 48 8D 05 ?? ?? ?? ?? 48 8D 15 ?? ?? ?? ?? 45 85 C0 48 0F 4E D0 4C 8B 43 08 48 8D 4C 24 70 E8", "id": "main" },
+          { "id": "alt1", "bytes": "41 BC 01 00 00 00 E9 ?? ?? ?? ?? 45 85 C0", "offset": -63 },
+          { "id": "alt2", "bytes": "7E ?? 0F B7 57 38 4C 8D 44 24 50", "offset": -77 } ] },
+      "extract": [ { "name": "text_free", "type": "rip32", "at": 27 }, { "name": "text_fee", "type": "rip32", "at": 34 } ]
+    },
+    {
+      "name": "tts_text_epic",
+      "group": "questauto",
+      "find": { "patterns": [ { "bytes": "44 38 6C 24 30 7E ?? 66 FF C0 0F B7 C8 C1 E1 10 0F B7 47 ?? 0B C8 4C 63 C9 48 8D 05 ?? ?? ?? ?? 48 8D 15 ?? ?? ?? ?? 45 85 C0 48 0F 4E D0 4C 8B 43 08 48 8D 4C 24 70 E8", "id": "main" },
+          { "id": "alt1", "bytes": "48 0F 43 54 24 50 48 89 54 24 20 48 8D 15 ?? ?? ?? ??", "offset": 23 },
+          { "id": "alt2", "bytes": "41 BC 01 00 00 00 E9 ?? ?? ?? ?? 48 8D 54 24 50", "offset": 45 } ] },
+      "extract": [ { "name": "text_free", "type": "rip32", "at": 28 }, { "name": "text_fee", "type": "rip32", "at": 35 } ]
+    },
+    {
+      "name": "text_format",
+      "group": "questauto",
+      "follow": { "target": "tts_text", "at": 55 }
+    },
+    {
+      "name": "teleport_pkt",
+      "group": "research",
+      "find": { "patterns": [ { "bytes": "66 C7 40 08 0B 07 C7 40 0C 00 00 00 00 C6 40 10 00", "id": "main" },
+          { "id": "alt1", "bytes": "0F 84 ?? ?? ?? ?? 49 8B 07 66 89 43 18", "offset": -30 },
+          { "id": "alt2", "bytes": "44 0F B7 F0 B9 20 00 00 00 E8 ?? ?? ?? ??", "offset": 31 } ] }
+    },
+    {
+      "name": "packet_send",
+      "group": "research",
+      "follow": { "target": "teleport_pkt", "at": 103 }
+    },
+    {
+      "name": "claim_site",
+      "group": "questauto",
+      "find": { "patterns": [ { "bytes": "48 8B 05 ?? ?? ?? ?? 48 85 C0 74 ?? 48 8B 88 ?? ?? ?? ?? 48 85 C9 74 ?? E8 ?? ?? ?? ?? 48 85 C0 74 ?? 48 8B C8 40 88 7B 09 E8", "id": "main" },
+          { "id": "alt1", "bytes": "FF 50 18 3C 01 75 ?? 83 FF 01", "offset": 12 },
+          { "id": "alt2", "bytes": "48 8D 15 ?? ?? ?? ?? E8 ?? ?? ?? ?? 32 C0 48 8B 5C 24 30", "offset": 43 } ] },
+      "extract": [ { "name": "game_root", "type": "rip32", "at": 3 }, { "name": "player_slot", "type": "u32", "at": 15 } ]
+    },
+    {
+      "name": "player_getter",
+      "group": "questauto",
+      "follow": { "target": "claim_site", "at": 25 }
+    },
+    {
+      "name": "quest_complete",
+      "group": "questauto",
+      "follow": { "target": "claim_site", "at": 42 },
+      "verify": [ { "bytes": "48 81 C1 ?? ?? ?? ?? E9" } ]
+    }
+  ]
+}
