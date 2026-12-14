@@ -1,13 +1,13 @@
 {
   "format": "hlh-ui",
-  "version": "2026-12-14.1",
+  "version": "2026-12-14.2",
   "min_code": 1,
   "texts": {
   },
   "sliders": {
     "##bg": { "min": 1, "max": 100 },
     "##al": { "min": 1, "max": 100 },
-    "##sz": { "min": 60, "max": 150 },
+    "##sz": { "min": 50, "max": 200 },
     "##tx": { "min": 50, "max": 200 },
     "##fd": { "min": 50, "max": 200 }
   },
