@@ -1,0 +1,97 @@
+{
+  "format": "bns-signatures",
+  "version": "2026-12-12.4",
+  "description": "QuestAuto search patterns. After a game update, only this file needs to be replaced; then restart the game.",
+  "clients": [],
+  "settings": {
+    "passes_ms": [0],
+    "context_before": 32,
+    "context_after": 96,
+    "max_hits": 16,
+    "list_modules": false
+  },
+  "targets": [
+    {
+      "name": "qs_click",
+      "group": "questauto",
+      "find": { "patterns": [ { "bytes": "40 53 55 41 56 48 83 EC 20 48 8B 81 ?? ?? ?? ?? 8B EA 4C 8B F1 48 8B 18 48 3B D8 0F 84" } ] },
+      "extract": [ { "name": "entry_list_offset", "type": "u32", "at": 12 } ]
+    },
+    {
+      "name": "qs_type",
+      "group": "questauto",
+      "find": { "within": { "target": "qs_click", "from": 0, "size": 256 },
+        "patterns": [ { "bytes": "8B 83 ?? ?? ?? ?? 83 C0 FE 83 F8 ?? 0F 87" } ] },
+      "extract": [ { "name": "entry_type_offset", "type": "u32", "at": 2 }, { "name": "max_type_minus2", "type": "u8", "at": 11 } ]
+    },
+    {
+      "name": "qs_case3",
+      "group": "questauto",
+      "find": { "within": { "target": "qs_click", "from": 0, "size": 1536 },
+        "patterns": [ { "bytes": "48 8D 8B ?? ?? ?? ?? 8B D5 E8 ?? ?? ?? ?? 84 C0 0F 84 ?? ?? ?? ?? 0F B6 BB ?? ?? ?? ?? 48 8B 05 ?? ?? ?? ?? 40 FE C7 0F B7 B3" } ] },
+      "extract": [ { "name": "step_offset", "type": "u32", "at": 25 }, { "name": "quest_id_offset", "type": "u32", "at": 42 }, { "name": "game_root", "type": "rip32", "at": 32 } ]
+    },
+    {
+      "name": "qs_talk_call",
+      "group": "questauto",
+      "find": { "within": { "target": "qs_click", "from": 0, "size": 1536 },
+        "patterns": [ { "bytes": "E8 ?? ?? ?? ?? 48 8B C8 44 0F B6 CF 45 33 C0 0F B7 D6 E8" } ] }
+    },
+    {
+      "name": "talk_to_self",
+      "group": "questauto",
+      "follow": { "target": "qs_talk_call", "at": 19 },
+      "verify": [ { "bytes": "48 83 EC 38 45 0F BE D0 4C 8B D9 45 84 C0 74 ?? 41 83 FA 01 75" } ]
+    },
+    {
+      "name": "quest_request",
+      "group": "questauto",
+      "follow": { "target": "talk_to_self", "at": 47 },
+      "verify": [ { "bytes": "48 89 5C 24 10 44 88 4C 24 20 55 56 57 41 54 41 55 41 56 41 57 48 83 EC 60 4D 8B F8 8B EA" } ]
+    },
+    {
+      "name": "tts_text",
+      "group": "questauto",
+      "find": { "patterns": [ { "bytes": "41 80 FF 01 75 ?? 66 FF C0 0F B7 C8 C1 E1 10 0F B7 47 ?? 0B C8 4C 63 C9 48 8D 05 ?? ?? ?? ?? 48 8D 15 ?? ?? ?? ?? 45 85 C0 48 0F 4E D0 4C 8B 43 08 48 8D 4C 24 70 E8" } ] },
+      "extract": [ { "name": "text_free", "type": "rip32", "at": 27 }, { "name": "text_fee", "type": "rip32", "at": 34 } ]
+    },
+    {
+      "name": "tts_text_epic",
+      "group": "questauto",
+      "find": { "patterns": [ { "bytes": "44 38 6C 24 30 7E ?? 66 FF C0 0F B7 C8 C1 E1 10 0F B7 47 ?? 0B C8 4C 63 C9 48 8D 05 ?? ?? ?? ?? 48 8D 15 ?? ?? ?? ?? 45 85 C0 48 0F 4E D0 4C 8B 43 08 48 8D 4C 24 70 E8" } ] },
+      "extract": [ { "name": "text_free", "type": "rip32", "at": 28 }, { "name": "text_fee", "type": "rip32", "at": 35 } ]
+    },
+    {
+      "name": "text_format",
+      "group": "questauto",
+      "follow": { "target": "tts_text", "at": 55 }
+    },
+    {
+      "name": "teleport_pkt",
+      "group": "research",
+      "find": { "patterns": [ { "bytes": "66 C7 40 08 0B 07 C7 40 0C 00 00 00 00 C6 40 10 00" } ] }
+    },
+    {
+      "name": "packet_send",
+      "group": "research",
+      "follow": { "target": "teleport_pkt", "at": 103 }
+    },
+    {
+      "name": "claim_site",
+      "group": "questauto",
+      "find": { "patterns": [ { "bytes": "48 8B 05 ?? ?? ?? ?? 48 85 C0 74 ?? 48 8B 88 ?? ?? ?? ?? 48 85 C9 74 ?? E8 ?? ?? ?? ?? 48 85 C0 74 ?? 48 8B C8 40 88 7B 09 E8" } ] },
+      "extract": [ { "name": "game_root", "type": "rip32", "at": 3 }, { "name": "player_slot", "type": "u32", "at": 15 } ]
+    },
+    {
+      "name": "player_getter",
+      "group": "questauto",
+      "follow": { "target": "claim_site", "at": 25 }
+    },
+    {
+      "name": "quest_complete",
+      "group": "questauto",
+      "follow": { "target": "claim_site", "at": 42 },
+      "verify": [ { "bytes": "48 81 C1 ?? ?? ?? ?? E9" } ]
+    }
+  ]
+}
