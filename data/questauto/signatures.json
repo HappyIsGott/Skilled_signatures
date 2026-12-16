@@ -1,6 +1,6 @@
 {
   "format": "bns-signatures",
-  "version": "2026-12-14.1",
+  "version": "2026-12-16.1",
   "description": "QuestAuto search patterns (3 short patterns per target, any that hits must agree). After a game update, only this file needs to be replaced; then restart the game.",
   "clients": [],
   "settings": {
@@ -98,7 +98,7 @@
     {
       "name": "teleport_pkt",
       "group": "research",
-      "find": { "patterns": [ { "bytes": "66 C7 40 08 0B 07 C7 40 0C 00 00 00 00 C6 40 10 00", "id": "main" },
+      "find": { "patterns": [ { "bytes": "66 C7 40 08 18 07 C7 40 0C 00 00 00 00 C6 40 10 00 48 8D 05", "id": "main" },
           { "id": "alt1", "bytes": "0F 84 ?? ?? ?? ?? 49 8B 07 66 89 43 18", "offset": -30 },
           { "id": "alt2", "bytes": "44 0F B7 F0 B9 20 00 00 00 E8 ?? ?? ?? ??", "offset": 31 } ] }
     },
