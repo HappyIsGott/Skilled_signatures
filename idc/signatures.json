@@ -1,0 +1,22 @@
+{
+  "format": "bns-signatures",
+  "version": "2026-12-18.1",
+  "settings": { "max_hits": 16 },
+  "targets": [
+    { "name": "x_ci", "module": "x",
+      "find": { "patterns": [ { "bytes": "48 8B 08 48 8B 51 28 48 8B 0D ?? ?? ?? ?? 48 03 CA 48 89 0D ?? ?? ?? ?? 48 C7 44 24 20 00 00 00 00 45 33 C9 45 33 C0 48 8D 15 ?? ?? ?? ?? 48 8D 0D ?? ?? ?? ?? E8" } ] } },
+    { "name": "x_cw", "module": "x",
+      "follow": { "target": "x_ci", "at": 42 },
+      "verify": [ { "id": "body", "offset": 9, "bytes": "49 8B F1 49 8B D8 0F B6 FA 48 8B E9 80 FA 01 75 ?? 48 85 DB 74 ?? 48 8B CB E8 ?? ?? ?? ?? 4C 8B CE 4C 8B 15 ?? ?? ?? ?? 4C 8B C3 40 0F B6 D7 48 8B CD 48 83 C4 38 5F 5E 5D 5B 49 FF E2" } ] },
+    { "name": "x_cp", "module": "x",
+      "follow": { "target": "x_cw", "at": 35 } },
+    { "name": "x_ct", "module": "x",
+      "find": { "within": { "target": "x_cp", "from": 0, "size": 16384 },
+        "patterns": [ { "bytes": "48 8B 79 10 48 83 79 18 07 76 ?? 48 8B 09 48 83 FF 03 0F 85 ?? ?? ?? ?? 4C 8B C7 48 8D 15 ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 3B C7" } ] },
+      "extract": [ { "name": "t", "type": "rip32", "at": 30 } ] },
+    { "name": "x_cn", "module": "x",
+      "find": { "within": { "target": "x_ct", "from": 0, "size": 384 },
+        "patterns": [ { "bytes": "48 8B 3D ?? ?? ?? ?? 48 8D 9D ?? ?? ?? ?? 48 83 BD ?? ?? ?? ?? 07 48 0F 47 9D ?? ?? ?? ?? FF 15 ?? ?? ?? ?? 48 8B C8" } ] },
+      "extract": [ { "name": "notification_slot", "type": "rip32", "at": 3 }, { "name": "world_slot", "type": "rip32", "at": 32 } ] }
+  ]
+}
